@@ -46,16 +46,15 @@ Substrait requires all contributors to sign the [Contributor License Agreement (
 
 ### Requirements
 
-- [Rust](https://rustup.rs)
-- [protoc (>=3.15)](https://github.com/protocolbuffers/protobuf/releases)
+[Rust](https://rustup.rs) is required; see `rust-version` in [Cargo.toml](Cargo.toml) for the minimum supported version.
 
-In environments where no `protoc` is available the `protox` feature can be enabled to compile the `.proto` files with [`protox`](https://docs.rs/protox), a pure-Rust protobuf compiler:
+Choose a protobuf compiler for the `substrait-prost` dependency. To build without installing `protoc` or compiling it from source, enable `protox`, a pure-Rust protobuf compiler:
 
 ```shell
 cargo build --features protox
 ```
 
-Alternatively the `protoc` feature builds `protoc` from source:
+A build with neither compiler feature enabled uses an installed [protoc (>=3.15)](https://github.com/protocolbuffers/protobuf/releases), found through `PROTOC` or `PATH`. Alternatively, the `protoc` feature builds `protoc` from source and requires a C++ build toolchain:
 
 ```shell
 cargo build --features protoc
@@ -63,11 +62,11 @@ cargo build --features protoc
 
 ### Packaged Substrait crates
 
-The generated Substrait types come from the [`substrait-prost`](https://crates.io/crates/substrait-prost) and [`substrait-extensions`](https://crates.io/crates/substrait-extensions) crates, which are versioned to track the Substrait spec tag. They are pinned to an exact version in [Cargo.toml](Cargo.toml) and must always be bumped in lockstep (they share the same version). The Substrait version reported by [`substrait::version`](src/version.rs) is derived from the `substrait-prost` pin in [build.rs](build.rs).
+The generated Substrait types come from the [`substrait-prost`](https://crates.io/crates/substrait-prost), [`substrait-extensions`](https://crates.io/crates/substrait-extensions), and optional [`substrait-antlr`](https://crates.io/crates/substrait-antlr) crates, which are versioned to track the Substrait spec tag. They are pinned to an exact version in [Cargo.toml](Cargo.toml) and must always be bumped in lockstep (they share the same version). The Substrait version reported by [`substrait::version`](src/version.rs) is derived from the `substrait-prost` pin in [build.rs](build.rs).
 
 #### Substrait version bumps and semver
 
-Substrait version bumps (raising the `substrait-prost`/`substrait-extensions` pin) are handled automatically by Dependabot (see [dependabot.yml](.github/dependabot.yml)), which groups both crates into a single PR. Because a spec bump can change generated types, treat these as potentially breaking: mark the commit with a `!` (e.g. `feat(deps,substrait)!:`), which causes release-plz to do a minor version bump (major post-1.0).
+Substrait version bumps (raising the `substrait-prost`/`substrait-extensions`/`substrait-antlr` pins) are handled automatically by Dependabot (see [dependabot.yml](.github/dependabot.yml)), which groups all three crates into a single PR. Because a spec bump can change generated types, treat these as potentially breaking: mark the commit with a `!` (e.g. `feat(deps,substrait)!:`), which causes release-plz to do a minor version bump (major post-1.0).
 
 If you believe a bump is non-breaking, you can omit the `!` marker. `cargo-semver-checks` runs as part of the release workflow and may catch breaking API changes, but it does not cover all possible semver violations. When in doubt, mark the change as breaking.
 
@@ -83,13 +82,15 @@ The crate documentation is built with [rustdoc](https://doc.rust-lang.org/rustdo
 cargo doc
 ```
 
-Or to enable automatic feature information (requires a nightly toolchain):
+To enable automatic feature information, use a nightly toolchain with the `docsrs` configuration. Enable `protox` to build without an external protobuf compiler, and add any other features you want to document:
 
 ```shell
-cargo +nightly rustdoc -- --cfg docsrs
+cargo +nightly rustdoc --features protox -- --cfg docsrs
 ```
 
-Or use [cargo-doc-rs](https://crates.io/crates/cargo-docs-rs):
+The `doc_auto_cfg` feature was renamed to `doc_cfg`; automatic feature information still requires [unstable rustdoc support](https://doc.rust-lang.org/rustdoc/unstable-features.html#doccfg-and-docauto_cfg).
+
+To reproduce the docs.rs build (which enables all features, including the bundled `protoc` compiler), use [cargo-docs-rs](https://crates.io/crates/cargo-docs-rs):
 
 ```
 cargo +nightly docs-rs
