@@ -12,7 +12,9 @@ The `Conventional Commits` job of the [Pull Request](.github/workflows/pull-requ
 
 ### Releases
 
-Releases are published automatically with the [Release](./github/workflows/release.yml) workflow. The workflow is triggered for every commit to the `main` branch. [`cargo-smart-release`](https://github.com/Byron/gitoxide/tree/main/cargo-smart-release) is used to bump the version, create and publish the new release.
+The [Release](.github/workflows/release.yml) workflow runs on every push to `main`. [release-plz](https://release-plz.dev/) maintains a release pull request with the version bump and generated changelog. Merging that pull request triggers publication to [crates.io](https://crates.io/crates/substrait) and creates the GitHub release.
+
+[release-plz.toml](release-plz.toml) sets `release_always = false`, so other commits to `main` do not publish a release.
 
 ### Dependabot
 
